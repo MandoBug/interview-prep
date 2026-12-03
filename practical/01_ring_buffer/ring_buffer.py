@@ -51,10 +51,8 @@ class RingBuffer:
         removed = self.buf[self.head]
         self.buf[self.head] = None #changing to none is our pop I assume
         self.size -= 1 #since we popped size shrinks 
-        if self.head == self.cap-1: #0 indexed here cap is never a valid index so full is always 1 less than cap
-            self.head = 0 #move it to the front
-        else:
-            self.head += 1 #move it right after popping which if it turns empty then tail and head will be at the same index
+        
+        self.head = (self.head + 1) % self.cap #wraps if full 
         return removed
     
     def peek(self):
@@ -67,12 +65,13 @@ class RingBuffer:
     def __len__(self):
         #len(buf)    -> number of items stored
         return self.size #handles case where size = 0 
+    
     def is_empty(self):
         return not self.size #returns true if size == 0 else False
 
     def is_full(self):
         return self.size == self.cap
-
+        
 
     def to_list(self):
         raise NotImplementedError
