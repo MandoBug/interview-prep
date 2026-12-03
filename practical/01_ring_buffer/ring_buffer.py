@@ -36,13 +36,19 @@ class RingBuffer:
             
     def push(self, item):
         #pop here is moving the head and shrinking the size
-        if self.size == self.cap:
+        if self.size == self.cap and not self.overwrite:
             raise BufferFullError("buffer is full") #Level 2 will change this
-        tail = (self.head + self.size) % self.cap #circular array formula to get index
-        self.buf[tail] = item
-        self.size += 1
+        elif self.size == self.cap and self.overwrite:
+            tail = (self.head + self.size) % self.cap #circular array formula to get index
+            self.buf[tail] = item
+            self.head = (self.head + 1) % self.cap #wraps if head is at the last slot
+        else:
+            tail = (self.head + self.size) % self.cap #circular array formula to get index
+            self.buf[tail] = item
+            self.size += 1
         #dont move head here because head marks oldest item, we move head on pop
         #size increases cuz we appended, and tail moves since size increased
+        
     def pop(self):
         #okay edge cases i think of first, if size == 0 then we dont have anything to pop
         if self.size == 0:
@@ -75,8 +81,11 @@ class RingBuffer:
         
 
     def to_list(self):
-        raise NotImplementedError
+        l = []
+        for i in range(self.size):
+            l.append(self.buf[(self.head + i)% self.cap])
 
+        return l
 
 if __name__ == "__main__":
     # CoderPad style: no pytest, just a quick smoke test you can run with

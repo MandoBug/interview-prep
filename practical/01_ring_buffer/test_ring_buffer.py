@@ -120,3 +120,9 @@ def test_to_list_does_not_change_buffer():
     rb.push(1)
     rb.to_list()
     assert len(rb) == 1
+def test_overwrite_many_times():
+    rb = RingBuffer(3, overwrite=True)
+    for i in range(1, 8):
+        rb.push(i)
+    assert rb.to_list() == [5, 6, 7]
+    assert rb.pop() == 5
