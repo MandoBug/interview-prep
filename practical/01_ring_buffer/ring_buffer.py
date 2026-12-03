@@ -26,25 +26,53 @@ class BufferFullError(Exception):
 
 class RingBuffer:
     def __init__(self, capacity, overwrite=False):
-        raise NotImplementedError
-
+        if capacity <= 0:
+            raise ValueError("Capacity must be positive")
+        self.buf = [None]*capacity #fixed size
+        self.cap = capacity
+        self.head = 0 #oldest item implemented
+        self.size = 0 #current amount of things in our array,,, size = cap means full
+        self.overwrite = overwrite #mode instead of erroring when full to overwrite oldest
+            
     def push(self, item):
-        raise NotImplementedError
-
+        if self.size == self.cap:
+            raise BufferFullError("buffer is full") #Level 2 will change this
+        tail = (self.head + self.size) % self.cap #circular array formula to get index
+        self.buf[tail] = item
+        self.size += 1
+        #dont move head here because head marks oldest item, we move head on pop
+        #size increases cuz we appended, and tail moves since size increased
     def pop(self):
-        raise NotImplementedError
-
+        #okay edge cases i think of first, if size == 0 then we dont have anything to pop
+        if self.size == 0:
+            raise IndexError("nothing to pop")
+        #okay now we know we can pop
+        #save before removing cuz we need to return this at the end 
+        removed = self.buf[self.head]
+        self.buf[self.head] = None #changing to none is our pop I assume
+        self.size -= 1 #since we popped size shrinks 
+        if self.head == self.cap-1: #0 indexed here cap is never a valid index so full is always 1 less than cap
+            self.head = 0 #move it to the front
+        else:
+            self.head += 1 #move it right after popping which if it turns empty then tail and head will be at the same index
+        return removed
+    
     def peek(self):
-        raise NotImplementedError
-
+        #peek()      -> return the oldest item without removing it. If empty, raise IndexError
+        #oldest item here is the head, return only that if it is not None
+        if self.size == 0: #changed this wasnt thinking when i did the self.buf 
+            raise IndexError("buffer is empty")
+        return self.buf[self.head] #has a val
+    
     def __len__(self):
-        raise NotImplementedError
-
+        #len(buf)    -> number of items stored
+        return self.size #handles case where size = 0 
     def is_empty(self):
-        raise NotImplementedError
+        return not self.size #returns true if size == 0 else False
 
     def is_full(self):
-        raise NotImplementedError
+        return self.size == self.cap
+
 
     def to_list(self):
         raise NotImplementedError
