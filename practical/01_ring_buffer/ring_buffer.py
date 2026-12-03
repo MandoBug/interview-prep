@@ -35,6 +35,7 @@ class RingBuffer:
         self.overwrite = overwrite #mode instead of erroring when full to overwrite oldest
             
     def push(self, item):
+        #pop here is moving the head and shrinking the size
         if self.size == self.cap:
             raise BufferFullError("buffer is full") #Level 2 will change this
         tail = (self.head + self.size) % self.cap #circular array formula to get index
@@ -49,10 +50,10 @@ class RingBuffer:
         #okay now we know we can pop
         #save before removing cuz we need to return this at the end 
         removed = self.buf[self.head]
-        self.buf[self.head] = None #changing to none is our pop I assume
+        self.buf[self.head] = None #set to none IF overwrite is off essentially 
         self.size -= 1 #since we popped size shrinks 
         
-        self.head = (self.head + 1) % self.cap #wraps if full 
+        self.head = (self.head + 1) % self.cap #wraps if head is at the last slot
         return removed
     
     def peek(self):
