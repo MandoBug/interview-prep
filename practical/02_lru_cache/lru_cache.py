@@ -33,7 +33,7 @@ class Node:
         self.val = val
         self.prev = None
         self.next = None
-
+        
 class LRUCache:
     def __init__(self, capacity, on_evict=None):
         if capacity <= 0:
@@ -44,7 +44,10 @@ class LRUCache:
         self.right.prev = self.left # left <-> right (empty to begin with)
         self.cap = capacity
         self.dict = {}
-        
+        self.hits = 0
+        self.misses = 0
+        self.evictions = 0
+        self.on_evict = on_evict
     #Helpers
     def _remove(self, node):
         #works for every and any node exluding the left and right dummy nodes
@@ -62,11 +65,13 @@ class LRUCache:
     def get(self, key, default=None):
         #get is simple first check if its even in the dict
         if key not in self.dict:
+            self.misses += 1
             return default
         #now we know it is, otherwise grab the node and move it to the front
         grab = self.dict[key] #grab the node
         self._remove(grab) #remove it from curr pos
         self._add_newest(grab) #move it to the front
+        self.hits += 1
         return grab.val
     def put(self, key, value):
         #first thing is to check if the key already exists
@@ -83,7 +88,9 @@ class LRUCache:
             key_to_remove = node.key
             del self.dict[key_to_remove]
             self._remove(node) #.next to remove the oldest node
-
+            self.evictions += 1
+            if self.on_evict is not None:
+                self.on_evict(node.key, node.val)
         #now we cleared up space add the new node to the end
         new = Node(key, value) #create the node
         self.dict[key] = new #update val
@@ -104,11 +111,18 @@ class LRUCache:
             cur = cur.next
         return l
     def delete(self, key):
-        raise NotImplementedError
+        #remove key, return True. Return False if missing.
+        if key not in self.dict:
+            return False
+        else:
+            self._remove(self.dict[key])#this is the node to remove
+            del self.dict[key]
+            return True
 
     def stats(self):
-        raise NotImplementedError
-
+        #{"hits": int, "misses": int, "evictions": int}
+        #                    (only get() counts hits and misses)
+        return {"hits": self.hits, "misses": self.misses, "evictions": self.evictions}
 
 if __name__ == "__main__":
     c = LRUCache(2)
