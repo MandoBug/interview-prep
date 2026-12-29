@@ -30,6 +30,7 @@ It's not LeetCode puzzles. It's stuff like caches, buffers, and rate limiters, t
 |---|-------|
 | 01 | [The interview + RADIO](notes/system-design/01-interview-radio.md) |
 | 02 | [Networking basics](notes/system-design/02-networking.md) |
+| 03 | [APIs](notes/system-design/03-apis.md) |
 
 ## Project notes
 
@@ -39,6 +40,7 @@ It's not LeetCode puzzles. It's stuff like caches, buffers, and rate limiters, t
 |---|-------|
 | 01 | [The map](notes/narrative-radar/01-the-map.md) |
 | 02 | [Docker + Kubernetes](notes/narrative-radar/02-docker-kubernetes.md) |
+| 03 | [Prometheus + Alertmanager + Grafana](notes/narrative-radar/03-prometheus-alertmanager-grafana.md) |
 
 Most notes end with the mistakes I made on the quiz, so I don't make them twice.
 
